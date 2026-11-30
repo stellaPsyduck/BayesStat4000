@@ -1,0 +1,526 @@
+\documentclass[preprint, 3p,
+authoryear]{elsarticle} %review=doublespace preprint=single 5p=2 column
+%%% Begin My package additions %%%%%%%%%%%%%%%%%%%
+
+\usepackage[hyphens]{url}
+
+  \journal{STAT*4000} % Sets Journal name
+
+\usepackage{graphicx}
+%%%%%%%%%%%%%%%% end my additions to header
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb,amsmath}
+% TODO: Currently lineno needs to be loaded after amsmath because of conflict
+% https://github.com/latex-lineno/lineno/issues/5
+\usepackage{lineno} % add
+\usepackage{ifxetex,ifluatex}
+\usepackage{fixltx2e} % provides \textsubscript
+% use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\ifnum 0\ifxetex 1\fi\ifluatex 1\fi=0 % if pdftex
+  \usepackage[utf8]{inputenc}
+\else % if luatex or xelatex
+  \usepackage{fontspec}
+  \ifxetex
+    \usepackage{xltxtra,xunicode}
+  \fi
+  \defaultfontfeatures{Mapping=tex-text,Scale=MatchLowercase}
+  \newcommand{\euro}{€}
+\fi
+% use microtype if available
+\IfFileExists{microtype.sty}{\usepackage{microtype}}{}
+\usepackage[]{natbib}
+\bibliographystyle{plainnat}
+
+\usepackage{graphicx}
+\ifxetex
+  \usepackage[setpagesize=false, % page size defined by xetex
+              unicode=false, % unicode breaks when used with xetex
+              xetex]{hyperref}
+\else
+  \usepackage[unicode=true]{hyperref}
+\fi
+\hypersetup{breaklinks=true,
+            bookmarks=true,
+            pdfauthor={},
+            pdftitle={A Simulation Study on Data Swamping},
+            colorlinks=false,
+            urlcolor=blue,
+            linkcolor=magenta,
+            pdfborder={0 0 0}}
+
+\setcounter{secnumdepth}{5}
+% Pandoc toggle for numbering sections (defaults to be off)
+
+% Pandoc syntax highlighting
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+
+% tightlist command for lists without linebreak
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% From pandoc table feature
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+
+
+
+\linespread{1.3}
+\newcommand{\R}{{\textsf{R}}}
+\usepackage{graphics,color,graphicx}
+\usepackage{url}
+\usepackage{tabularx}
+\usepackage{cancel}
+\definecolor{shadecolor}{RGB}{225, 225, 225}
+
+
+
+\begin{document}
+
+
+\begin{frontmatter}
+
+  \title{A Simulation Study on Data Swamping}
+    \author[University of Guelph]{Stella Rovazzi, Brenden Doogan, Ramez
+Laprince%
+  %
+  }
+   \ead{srovazzi@uoguelph,ca} 
+      \cortext[cor1]{Corresponding author}
+  
+  \begin{abstract}
+  This report contains a simulation study to evaluate the accuracy of
+  the Welch t-test, Kolmogorov-Smirnov test and the Wilcoxon rank test
+  for comparing two samples in situations where one of the samples has
+  potential outliers. For the p-value calculation, we consider a
+  permutation-based approach as implemented in our R-permtests package,
+  and the p-values reported based on the theoretical null distributions,
+  as implemented in base R. Our findings suggest that for the Welch and
+  Wilcoxon tests, the contamination proportion and variance levels do
+  not have any obvious effect on the Type 1 error rate, as these tests
+  are comparing the population means and medians, repectively. On the
+  other hand, comparing the underlying distributions, the
+  Kolmogorov-Smirnov test is able to detect the differences between the
+  two samples as the contamination proportion and variance increase in
+  the second sample.
+  \end{abstract}
+  
+ \end{frontmatter}
+
+\section{Introduction}\label{introduction}
+
+We will conduct a simulation study to understand how the accuracy of a
+posterior changes with the number of observed data points. This is
+motivated by the idea of data swamping the prior
+\citep{efron2015frequentist}. For the tests, we will compare various
+weakly informed priors across a changing number of observations. We will
+compare the sampled posterior distributions by their bias, coverage, and
+shape.
+
+\section{Simulation Setup}\label{simulation-setup}
+
+We will aim to estimate the mean and standard deviation of a normal
+distribution with a Gibbs sampler. The priors are as follows:
+
+\[
+\mu \sim N(\mu_{\mu}, \sigma_{\mu}) \\
+\tau \sim Gamma(a,b)
+\]
+
+with tau being the precision (\(\tau=\frac{1}{\sigma^2}\))
+\citep{martinez2023gibbs}. A good conjugate prior found for \(\sigma^2\)
+is inverse gamma, so it's easier to just sample from the precision
+instead \citep{jordan2010conjugate}.
+
+\subsection{Generated Data}\label{generated-data}
+
+For the observed data, we will use a simple Normal(3,2). There will be
+data sets of size 20, 50, 100, and 500.
+
+\begin{verbatim}
+## i Loading BayesianPackage
+\end{verbatim}
+
+\begin{verbatim}
+## Warning: Objects listed as exports, but not present in namespace:
+## * cred_int
+\end{verbatim}
+
+\pandocbounded{\includegraphics[keepaspectratio]{Simulation_Study_files/figure-latex/obs_setup-1.pdf}}
+
+\subsection{Possible Priors}\label{possible-priors}
+
+The plot below shows the options for mu's prior. The goal was to have
+some priors directly cover the true mean, while others strongly
+misinform the posterior. This lets us see how much the posterior model
+relies on the prior.
+
+\pandocbounded{\includegraphics[keepaspectratio]{Simulation_Study_files/figure-latex/norm_prior-1.pdf}}
+
+We used a similar approach for tau when choosing the possible priors. A
+plot of options is shown below:
+
+\pandocbounded{\includegraphics[keepaspectratio]{Simulation_Study_files/figure-latex/gamma_prior-1.pdf}}
+
+To ensure simplicity of record-keeping and plot naming later on, we
+followed the following naming convention:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llcll@{}}
+\toprule\noalign{}
+Name & Distribution & & Name & Distribution \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+N1 & N(0,1) & & G1 & Gamma(0.5, 2) \\
+N2 & N(2,2) & & G2 & Gamma(1, 1) \\
+N3 & N(4,2) & & G3 & Gamma(8,4) \\
+N4 & N(7,1) & & G4 & Gamma(3, 2) \\
+\end{longtable}
+}
+
+\subsection{Gibbs Sampling}\label{gibbs-sampling}
+
+As mentioned above, we used Gibbs sampling to sample from the posterior.
+We ran 50,000 iterations for each test and assumed a burn-in period of
+500 iterations. The conditionals derived for the sampler are
+\citep{martinez2023gibbs}:
+
+\[
+\mu|\tau,y \sim N\left( \frac{n\bar{y}\tau+\mu_{\mu}\tau_{\mu}}{n\tau+\tau_{\mu}}, n\tau+\tau_{\mu} \right)\\
+\sigma|\mu,y \sim Gamma\left(a+n/2,b+\frac{1}{2}\sum_i(y_i-\mu)^2\right)
+\]
+
+\section{Simulation Results}\label{simulation-results}
+
+\emph{I think the wording here will have to be cleaned up a bit lol}
+
+\subsection{Mu Results}\label{mu-results}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={As expected, the more informed priors resulted in better posteriors than the misinformed ones. The prior with a mean that surpassed the true mu struggled to find the true mu the most (N4 row).}]{/outputs/obs20_mega_mu.png}}
+\caption{As expected, the more informed priors resulted in better
+posteriors than the misinformed ones. The prior with a mean that
+surpassed the true mu struggled to find the true mu the most (N4 row).}
+\end{figure}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={The trace plots are shown here. words words bleh bleh}]{/outputs/obs20_mega_mu_trace.png}}
+\caption{The trace plots are shown here. words words bleh bleh}
+\end{figure}
+
+The bias' for the 20 observations are below:
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={With 50 observations, the posterior is closer to the truth but performs best when the priors are more properly informed.}]{/outputs/obs50_mega_mu.png}}
+\caption{With 50 observations, the posterior is closer to the truth but
+performs best when the priors are more properly informed.}
+\end{figure}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={The trace plots are shown here. words words bleh bleh}]{/outputs/obs50_mega_mu_trace.png}}
+\caption{The trace plots are shown here. words words bleh bleh}
+\end{figure}
+
+The bias' for the 50 observations are below:
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={The mean that was greater than the true mean was the closest to finding the true mu.}]{/outputs/obs100_mega_mu.png}}
+\caption{The mean that was greater than the true mean was the closest to
+finding the true mu.}
+\end{figure}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={The trace plots are shown here. words words bleh bleh}]{/outputs/obs100_mega_mu_trace.png}}
+\caption{The trace plots are shown here. words words bleh bleh}
+\end{figure}
+
+The bias' for the 100 observations are below:
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={As expected, most posteriors accurately represent the true mu. Though, it seems that the mean 2 does not converge as nicely as mean 7}]{/outputs/obs500_mega_mu.png}}
+\caption{As expected, most posteriors accurately represent the true mu.
+Though, it seems that the mean 2 does not converge as nicely as mean 7}
+\end{figure}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={The trace plots are shown here. words words bleh bleh}]{/outputs/obs500_mega_mu_trace.png}}
+\caption{The trace plots are shown here. words words bleh bleh}
+\end{figure}
+
+The bias' for the 500 observations are below:
+
+\section{Discussion}\label{discussion}
+
+Overall, our findings suggest that for the Welch and Wilcoxon tests, the
+contamination proportion and variance levels do not have any obvious
+effect on the Type 1 error rates, as these tests are comparing the
+population means and medians, repectively. On the other hand, comparing
+the underlying distributions, the Kolmogorov-Smirnov test is able to
+detect the differences between the two samples as the contamination
+proportion and variance increase in the second sample.
+
+\section{Acknowledgement}\label{acknowledgement}
+
+I, Elif Acar, confirm that I used the following tools:
+
+\begin{itemize}
+\tightlist
+\item
+  material posted on the Courselink website for this course,
+\item
+  ChatGPT for confirming the permutation p-value calculation for the
+  Kolmogorov-Smirnov test. See the full prompt at
+  \url{https://chatgpt.com/share/692322cd-34c4-800a-9352-818d854d7492}.
+\end{itemize}
+
+\clearpage
+
+\section{Appendix: All code for this
+report}\label{appendix-all-code-for-this-report}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{devtools}\SpecialCharTok{::}\FunctionTok{load\_all}\NormalTok{(}\StringTok{"C:/Users/human/Documents/F26/STAT4000/BayesStat4000/Rcode/Functions"}\NormalTok{)}
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-} SIMULATION SET UP PLOTS  {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\FunctionTok{set.seed}\NormalTok{(}\DecValTok{666}\NormalTok{)}
+\NormalTok{true\_mu }\OtherTok{\textless{}{-}} \DecValTok{3}
+\NormalTok{true\_sig }\OtherTok{\textless{}{-}} \DecValTok{2}
+\NormalTok{true\_tau }\OtherTok{\textless{}{-}} \DecValTok{1}\SpecialCharTok{/}\NormalTok{true\_sig}\SpecialCharTok{**}\DecValTok{2}
+\FunctionTok{curve}\NormalTok{(}\FunctionTok{dnorm}\NormalTok{(x, }\AttributeTok{mean =}\NormalTok{ true\_mu, }\AttributeTok{sd =}\NormalTok{ true\_sig), }\AttributeTok{from =} \SpecialCharTok{{-}}\DecValTok{4}\NormalTok{, }\AttributeTok{to =} \DecValTok{10}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{ylab =} \StringTok{"Density"}\NormalTok{, }\AttributeTok{main=}\StringTok{"True Distribution of Observed Data"}\NormalTok{)}
+
+\NormalTok{obs\_20 }\OtherTok{\textless{}{-}} \FunctionTok{rnorm}\NormalTok{(}\DecValTok{20}\NormalTok{, }\AttributeTok{mean=}\DecValTok{3}\NormalTok{, }\AttributeTok{sd=}\DecValTok{2}\NormalTok{)}
+\NormalTok{obs\_50 }\OtherTok{\textless{}{-}} \FunctionTok{rnorm}\NormalTok{(}\DecValTok{50}\NormalTok{, }\AttributeTok{mean=}\DecValTok{3}\NormalTok{, }\AttributeTok{sd=}\DecValTok{2}\NormalTok{)}
+\NormalTok{obs\_100 }\OtherTok{\textless{}{-}} \FunctionTok{rnorm}\NormalTok{(}\DecValTok{100}\NormalTok{, }\AttributeTok{mean=}\DecValTok{3}\NormalTok{, }\AttributeTok{sd=}\DecValTok{2}\NormalTok{)}
+\NormalTok{obs\_500 }\OtherTok{\textless{}{-}} \FunctionTok{rnorm}\NormalTok{(}\DecValTok{500}\NormalTok{, }\AttributeTok{mean=}\DecValTok{3}\NormalTok{, }\AttributeTok{sd=}\DecValTok{2}\NormalTok{)}
+\FunctionTok{curve}\NormalTok{(}\FunctionTok{dnorm}\NormalTok{(x, }\AttributeTok{mean =} \DecValTok{0}\NormalTok{, }\AttributeTok{sd =} \DecValTok{1}\NormalTok{), }\AttributeTok{from =} \SpecialCharTok{{-}}\DecValTok{4}\NormalTok{, }\AttributeTok{to =} \DecValTok{10}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{col=}\StringTok{"red"}\NormalTok{, }\AttributeTok{ylab =} \StringTok{"Density"}\NormalTok{,}
+            \AttributeTok{main=}\StringTok{"Prior Options for Mu"}\NormalTok{)}
+\FunctionTok{curve}\NormalTok{(}\FunctionTok{dnorm}\NormalTok{(x, }\AttributeTok{mean =} \DecValTok{2}\NormalTok{, }\AttributeTok{sd =} \DecValTok{2}\NormalTok{), }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{col=}\StringTok{"blue"}\NormalTok{, }\AttributeTok{add =} \ConstantTok{TRUE}\NormalTok{)}
+\FunctionTok{curve}\NormalTok{(}\FunctionTok{dnorm}\NormalTok{(x, }\AttributeTok{mean =} \DecValTok{4}\NormalTok{, }\AttributeTok{sd =} \DecValTok{2}\NormalTok{), }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{col=}\StringTok{"green"}\NormalTok{, }\AttributeTok{add =} \ConstantTok{TRUE}\NormalTok{)}
+\FunctionTok{curve}\NormalTok{(}\FunctionTok{dnorm}\NormalTok{(x, }\AttributeTok{mean =} \DecValTok{7}\NormalTok{, }\AttributeTok{sd =} \DecValTok{1}\NormalTok{), }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{col =} \StringTok{"purple"}\NormalTok{,}\AttributeTok{add =} \ConstantTok{TRUE}\NormalTok{)}
+\FunctionTok{abline}\NormalTok{(}\AttributeTok{v =} \DecValTok{3}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{)}
+
+\FunctionTok{legend}\NormalTok{(}\StringTok{"topleft"}\NormalTok{,}
+       \AttributeTok{legend =} \FunctionTok{c}\NormalTok{(}\StringTok{"N(0,1)"}\NormalTok{, }\StringTok{"N(2,2)"}\NormalTok{, }\StringTok{"N(4,2)"}\NormalTok{, }\StringTok{"N(7,1)"}\NormalTok{),}
+       \AttributeTok{col =} \FunctionTok{c}\NormalTok{(}\StringTok{"red"}\NormalTok{, }\StringTok{"blue"}\NormalTok{,}\StringTok{"green"}\NormalTok{,}\StringTok{"purple"}\NormalTok{),}
+       \AttributeTok{lty =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{),}
+       \AttributeTok{lwd =} \FunctionTok{c}\NormalTok{(}\DecValTok{2}\NormalTok{))}
+\FunctionTok{curve}\NormalTok{(}\FunctionTok{dgamma}\NormalTok{(x, }\FloatTok{0.5}\NormalTok{, }\DecValTok{2}\NormalTok{), }\AttributeTok{from =} \DecValTok{0}\NormalTok{, }\AttributeTok{to =} \DecValTok{4}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{col=}\StringTok{"red"}\NormalTok{, }\AttributeTok{ylab =} \StringTok{"Density"}\NormalTok{,}
+            \AttributeTok{main=}\StringTok{"Prior Options for Tau"}\NormalTok{,}\AttributeTok{ylim=}\FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\FloatTok{2.5}\NormalTok{) )}
+\FunctionTok{curve}\NormalTok{(}\FunctionTok{dgamma}\NormalTok{(x, }\DecValTok{1}\NormalTok{,}\DecValTok{1}\NormalTok{), }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{col=}\StringTok{"blue"}\NormalTok{, }\AttributeTok{add =} \ConstantTok{TRUE}\NormalTok{)}
+\FunctionTok{curve}\NormalTok{(}\FunctionTok{dgamma}\NormalTok{(x, }\DecValTok{8}\NormalTok{,}\DecValTok{4}\NormalTok{), }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{col=}\StringTok{"green"}\NormalTok{, }\AttributeTok{add =} \ConstantTok{TRUE}\NormalTok{)}
+\FunctionTok{curve}\NormalTok{(}\FunctionTok{dgamma}\NormalTok{(x, }\DecValTok{3}\NormalTok{, }\DecValTok{2}\NormalTok{), }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{,  }\AttributeTok{col =} \StringTok{"purple"}\NormalTok{,}\AttributeTok{add =} \ConstantTok{TRUE}\NormalTok{)}
+\FunctionTok{abline}\NormalTok{(}\AttributeTok{v =} \DecValTok{1}\SpecialCharTok{/}\DecValTok{4}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{) }\CommentTok{\# 1/(sd**2)}
+
+\FunctionTok{legend}\NormalTok{(}\StringTok{"topright"}\NormalTok{,}
+       \AttributeTok{legend =} \FunctionTok{c}\NormalTok{(}\StringTok{"Gamma(0.5, 2)"}\NormalTok{, }\StringTok{"Gamma(1, 1)"}\NormalTok{, }\StringTok{"Gamma(8,4)"}\NormalTok{, }\StringTok{"Gamma(3, 2)"}\NormalTok{),}
+       \AttributeTok{col =} \FunctionTok{c}\NormalTok{(}\StringTok{"red"}\NormalTok{, }\StringTok{"blue"}\NormalTok{,}\StringTok{"green"}\NormalTok{,}\StringTok{"purple"}\NormalTok{),}
+       \AttributeTok{lty =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{),}
+       \AttributeTok{lwd =} \FunctionTok{c}\NormalTok{(}\DecValTok{2}\NormalTok{))}
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-} SETTING UP THE SIMULATION STUDY {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\FunctionTok{library}\NormalTok{(BayesianPackage)}
+
+\CommentTok{\# Saving possible options}
+\NormalTok{norm\_values }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{,}\DecValTok{1}\NormalTok{), }\FunctionTok{c}\NormalTok{(}\DecValTok{2}\NormalTok{,}\DecValTok{2}\NormalTok{), }\FunctionTok{c}\NormalTok{(}\DecValTok{4}\NormalTok{,}\DecValTok{2}\NormalTok{), }\FunctionTok{c}\NormalTok{(}\DecValTok{7}\NormalTok{,}\DecValTok{1}\NormalTok{))}
+\NormalTok{gamma\_values }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\FloatTok{0.5}\NormalTok{,}\DecValTok{2}\NormalTok{), }\FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{,}\DecValTok{1}\NormalTok{), }\FunctionTok{c}\NormalTok{(}\DecValTok{8}\NormalTok{,}\DecValTok{4}\NormalTok{), }\FunctionTok{c}\NormalTok{(}\DecValTok{3}\NormalTok{,}\DecValTok{2}\NormalTok{))}
+\NormalTok{normal\_data }\OtherTok{\textless{}{-}} \FunctionTok{list}\NormalTok{(obs\_20, obs\_50, obs\_100, obs\_500)}
+\CommentTok{\# Running the actual simulation study}
+\NormalTok{bias\_mu }\OtherTok{\textless{}{-}} \FunctionTok{array}\NormalTok{(}\ConstantTok{NA}\NormalTok{, }\AttributeTok{dim =} \FunctionTok{c}\NormalTok{(}\DecValTok{4}\NormalTok{, }\DecValTok{4}\NormalTok{, }\DecValTok{4}\NormalTok{))}
+\NormalTok{bias\_tau }\OtherTok{\textless{}{-}} \FunctionTok{array}\NormalTok{(}\ConstantTok{NA}\NormalTok{, }\AttributeTok{dim =} \FunctionTok{c}\NormalTok{(}\DecValTok{4}\NormalTok{, }\DecValTok{4}\NormalTok{, }\DecValTok{4}\NormalTok{))}
+
+\ControlFlowTok{for}\NormalTok{ (obs }\ControlFlowTok{in} \FunctionTok{seq\_along}\NormalTok{(normal\_data)) \{}
+\NormalTok{  n\_obs }\OtherTok{\textless{}{-}} \FunctionTok{length}\NormalTok{(normal\_data[[obs]])}
+
+  \CommentTok{\# massive grid of plots}
+\NormalTok{  mega\_mu }\OtherTok{\textless{}{-}} \FunctionTok{init\_mega\_plot}\NormalTok{()}
+\NormalTok{  mega\_tau }\OtherTok{\textless{}{-}} \FunctionTok{init\_mega\_plot}\NormalTok{()}
+\NormalTok{  mega\_mu\_trace }\OtherTok{\textless{}{-}} \FunctionTok{init\_mega\_plot}\NormalTok{()}
+\NormalTok{  mega\_tau\_trace }\OtherTok{\textless{}{-}} \FunctionTok{init\_mega\_plot}\NormalTok{()}
+\NormalTok{  next\_plot }\OtherTok{\textless{}{-}} \DecValTok{1}\DataTypeTok{L}
+
+  \ControlFlowTok{for}\NormalTok{ (norm }\ControlFlowTok{in} \FunctionTok{seq\_along}\NormalTok{(norm\_values)) \{}
+    \ControlFlowTok{for}\NormalTok{ (gam }\ControlFlowTok{in} \FunctionTok{seq\_along}\NormalTok{(gamma\_values)) \{}
+
+\NormalTok{      init\_mu }\OtherTok{\textless{}{-}} \FunctionTok{mean}\NormalTok{(normal\_data[[obs]])}
+\NormalTok{      init\_tau }\OtherTok{\textless{}{-}}\NormalTok{ (}\DecValTok{1} \SpecialCharTok{/} \FunctionTok{var}\NormalTok{(normal\_data[[obs]]))}
+
+\NormalTok{      arb\_constants }\OtherTok{\textless{}{-}} \FunctionTok{save\_constants}\NormalTok{(}\StringTok{"norm\_conj"}\NormalTok{, norm\_values[[norm]][}\DecValTok{1}\NormalTok{],}
+\NormalTok{                                      norm\_values[[norm]][}\DecValTok{2}\NormalTok{],}
+\NormalTok{                                      gamma\_values[[gam]][}\DecValTok{1}\NormalTok{],}
+\NormalTok{                                      gamma\_values[[gam]][}\DecValTok{2}\NormalTok{])}
+
+\NormalTok{      samples }\OtherTok{\textless{}{-}} \FunctionTok{run\_gibb}\NormalTok{(init\_mu, init\_tau, arb\_constants,}
+                          \AttributeTok{obs=}\NormalTok{normal\_data[[obs]], }\AttributeTok{runs=}\DecValTok{50000}\NormalTok{)}
+
+\NormalTok{      burnt }\OtherTok{\textless{}{-}} \FunctionTok{burn\_it}\NormalTok{(samples, }\AttributeTok{burn\_len=}\DecValTok{1}\NormalTok{)}
+
+      \CommentTok{\# save the sample stuff}
+\NormalTok{      bias\_mu[obs, norm, gam] }\OtherTok{\textless{}{-}} \FunctionTok{mean}\NormalTok{(burnt}\SpecialCharTok{$}\NormalTok{mu) }\SpecialCharTok{{-}}\NormalTok{ true\_mu}
+\NormalTok{      bias\_tau[obs, norm, gam] }\OtherTok{\textless{}{-}} \FunctionTok{mean}\NormalTok{(burnt}\SpecialCharTok{$}\NormalTok{tau) }\SpecialCharTok{{-}}\NormalTok{ true\_tau}
+
+      \CommentTok{\# Saving to mega plots}
+\NormalTok{      name }\OtherTok{\textless{}{-}}  \FunctionTok{sprintf}\NormalTok{(}\StringTok{"N\%d\_G\%d"}\NormalTok{, norm, gam)}
+\NormalTok{      index\_name }\OtherTok{\textless{}{-}} \FunctionTok{sprintf}\NormalTok{(}\StringTok{"obs\%d\_N\%d\_G\%d"}\NormalTok{, n\_obs, norm, gam)}
+
+\NormalTok{      mega\_mu }\OtherTok{\textless{}{-}} \FunctionTok{add\_mega}\NormalTok{(index\_name, mega\_mu,}
+               \FunctionTok{plot\_post}\NormalTok{(burnt}\SpecialCharTok{$}\NormalTok{mu, }\AttributeTok{title=}\NormalTok{name, }\AttributeTok{truth=}\NormalTok{true\_mu), next\_plot)}
+\NormalTok{      mega\_tau }\OtherTok{\textless{}{-}} \FunctionTok{add\_mega}\NormalTok{(index\_name,mega\_tau,}
+               \FunctionTok{plot\_post}\NormalTok{(burnt}\SpecialCharTok{$}\NormalTok{tau, }\AttributeTok{title=}\NormalTok{name, }\AttributeTok{truth=}\DecValTok{1}\SpecialCharTok{/}\NormalTok{true\_sig}\SpecialCharTok{**}\DecValTok{2}\NormalTok{), next\_plot)}
+\NormalTok{      mega\_mu\_trace }\OtherTok{\textless{}{-}} \FunctionTok{add\_mega}\NormalTok{(index\_name, mega\_mu\_trace,}
+               \FunctionTok{trace}\NormalTok{(burnt}\SpecialCharTok{$}\NormalTok{mu, }\DecValTok{3}\NormalTok{, index\_name), next\_plot)}
+\NormalTok{      mega\_tau\_trace }\OtherTok{\textless{}{-}} \FunctionTok{add\_mega}\NormalTok{(index\_name, mega\_tau\_trace,}
+               \FunctionTok{trace}\NormalTok{(burnt}\SpecialCharTok{$}\NormalTok{tau, true\_tau, index\_name), next\_plot)}
+\NormalTok{      next\_plot }\OtherTok{\textless{}{-}}\NormalTok{ next\_plot }\SpecialCharTok{+} \DecValTok{1}\DataTypeTok{L}
+
+\NormalTok{    \}}
+\NormalTok{  \}}
+
+  \CommentTok{\# plot to compare by number of observations}
+\NormalTok{  mu\_grid\_title }\OtherTok{\textless{}{-}} \FunctionTok{sprintf}\NormalTok{(}\StringTok{"Posterior distributions of μ for \%d Observations"}\NormalTok{,}
+\NormalTok{                           n\_obs)}
+\NormalTok{  mu\_title }\OtherTok{\textless{}{-}} \FunctionTok{sprintf}\NormalTok{(}\StringTok{"outputs/obs\%d\_mega\_mu.png"}\NormalTok{, n\_obs)}
+  \FunctionTok{mega\_plot}\NormalTok{(mega\_mu, mu\_grid\_title, mu\_title)}
+
+\NormalTok{  tau\_grid\_title }\OtherTok{\textless{}{-}} \FunctionTok{sprintf}\NormalTok{(}\StringTok{"Posterior distributions of tau for \%d Observations"}\NormalTok{,}
+\NormalTok{                            n\_obs)}
+\NormalTok{  tau\_title }\OtherTok{\textless{}{-}} \FunctionTok{sprintf}\NormalTok{(}\StringTok{"outputs/obs\%d\_mega\_tau.png"}\NormalTok{, n\_obs)}
+  \FunctionTok{mega\_plot}\NormalTok{(mega\_tau, tau\_grid\_title, tau\_title)}
+
+\NormalTok{  tau\_grid\_title }\OtherTok{\textless{}{-}} \FunctionTok{sprintf}\NormalTok{(}\StringTok{"Trace Plots for \%d Observations"}\NormalTok{,}
+\NormalTok{                          n\_obs)}
+\NormalTok{  trace\_title }\OtherTok{\textless{}{-}} \FunctionTok{sprintf}\NormalTok{(}\StringTok{"outputs/obs\%d\_mega\_mu\_trace.png"}\NormalTok{, n\_obs)}
+  \FunctionTok{mega\_plot}\NormalTok{(mega\_mu\_trace, }\StringTok{"Mu Trace Plots"}\NormalTok{, trace\_title)}
+
+\NormalTok{  tau\_trace\_title }\OtherTok{\textless{}{-}} \FunctionTok{sprintf}\NormalTok{(}\StringTok{"outputs/obs\%d\_mega\_tau\_trace.png"}\NormalTok{, n\_obs)}
+  \FunctionTok{mega\_plot}\NormalTok{(mega\_tau\_trace, }\StringTok{"Tau Trace Plots"}\NormalTok{, tau\_trace\_title)}
+
+\NormalTok{\}}
+\CommentTok{\# Sanity save}
+\FunctionTok{write.csv}\NormalTok{(bias\_mu, }\AttributeTok{file =} \StringTok{"outputs/bias\_mu"}\NormalTok{, }\AttributeTok{row.names =} \ConstantTok{FALSE}\NormalTok{)}
+\FunctionTok{write.csv}\NormalTok{(bias\_tau, }\AttributeTok{file =} \StringTok{"outputs/bias\_tau"}\NormalTok{, }\AttributeTok{row.names =} \ConstantTok{FALSE}\NormalTok{)}
+
+\NormalTok{bias\_rowname }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}
+  \StringTok{"N(0,1)"}\NormalTok{,}
+  \StringTok{"N(2,2)"}\NormalTok{,}
+  \StringTok{"N(4,2)"}\NormalTok{,}
+  \StringTok{"N(7,2)"}
+\NormalTok{)}
+
+\NormalTok{bias\_colname }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}
+  \StringTok{"Gamma(0.5,2)"}\NormalTok{,}
+  \StringTok{"Gamma(1,1)"}\NormalTok{,}
+  \StringTok{"Gamma(8,4)"}\NormalTok{,}
+  \StringTok{"Gamma(3,2)"}
+\NormalTok{)}
+
+\NormalTok{obs20\_bias}\OtherTok{\textless{}{-}}\NormalTok{ bias\_mu[,,}\DecValTok{1}\NormalTok{]}
+\FunctionTok{rownames}\NormalTok{(obs20\_bias) }\OtherTok{\textless{}{-}}\NormalTok{ bias\_rowname}
+\FunctionTok{colnames}\NormalTok{(obs20\_bias) }\OtherTok{\textless{}{-}}\NormalTok{ bias\_colname}
+
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}
+\NormalTok{  obs20\_bias,}
+  \AttributeTok{digits =} \DecValTok{4}\NormalTok{,}
+  \AttributeTok{caption =} \StringTok{"Bias for 20 Observations"}\NormalTok{,}
+  \AttributeTok{align =} \FunctionTok{c}\NormalTok{(}\StringTok{"c"}\NormalTok{, }\StringTok{"c"}\NormalTok{, }\StringTok{"c"}\NormalTok{, }\StringTok{"c"}\NormalTok{)}
+\NormalTok{)  }\SpecialCharTok{|\textgreater{}}\NormalTok{ kableExtra}\SpecialCharTok{::}\FunctionTok{column\_spec}\NormalTok{(}\DecValTok{1}\NormalTok{, }\AttributeTok{width =} \StringTok{"2.5cm"}\NormalTok{, }\AttributeTok{bold =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  kableExtra}\SpecialCharTok{::}\FunctionTok{column\_spec}\NormalTok{(}\DecValTok{2}\SpecialCharTok{:}\DecValTok{5}\NormalTok{, }\AttributeTok{width =} \StringTok{"2.8cm"}\NormalTok{)}
+
+\NormalTok{obs50\_bias }\OtherTok{\textless{}{-}}\NormalTok{ bias\_mu[,,}\DecValTok{2}\NormalTok{]}
+\FunctionTok{rownames}\NormalTok{(obs50\_bias) }\OtherTok{\textless{}{-}}\NormalTok{ bias\_rowname}
+\FunctionTok{colnames}\NormalTok{(obs50\_bias) }\OtherTok{\textless{}{-}}\NormalTok{ bias\_colname}
+
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}
+\NormalTok{  obs50\_bias,}
+  \AttributeTok{digits =} \DecValTok{4}\NormalTok{,}
+  \AttributeTok{caption =} \StringTok{"Bias for 50 Observations"}\NormalTok{,}
+  \AttributeTok{align =} \FunctionTok{c}\NormalTok{(}\StringTok{"c"}\NormalTok{, }\StringTok{"c"}\NormalTok{, }\StringTok{"c"}\NormalTok{, }\StringTok{"c"}\NormalTok{)}
+\NormalTok{)  }\SpecialCharTok{|\textgreater{}}\NormalTok{ kableExtra}\SpecialCharTok{::}\FunctionTok{column\_spec}\NormalTok{(}\DecValTok{1}\NormalTok{, }\AttributeTok{width =} \StringTok{"2.5cm"}\NormalTok{, }\AttributeTok{bold =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  kableExtra}\SpecialCharTok{::}\FunctionTok{column\_spec}\NormalTok{(}\DecValTok{2}\SpecialCharTok{:}\DecValTok{5}\NormalTok{, }\AttributeTok{width =} \StringTok{"2.8cm"}\NormalTok{)}
+\NormalTok{obs100\_bias }\OtherTok{\textless{}{-}}\NormalTok{ bias\_mu[,,}\DecValTok{3}\NormalTok{]}
+\FunctionTok{rownames}\NormalTok{(obs100\_bias) }\OtherTok{\textless{}{-}}\NormalTok{ bias\_rowname}
+\FunctionTok{colnames}\NormalTok{(obs100\_bias) }\OtherTok{\textless{}{-}}\NormalTok{ bias\_colname}
+
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}
+\NormalTok{  obs100\_bias,}
+  \AttributeTok{digits =} \DecValTok{4}\NormalTok{,}
+  \AttributeTok{caption =} \StringTok{"Bias for 100 Observations"}\NormalTok{,}
+  \AttributeTok{align =} \FunctionTok{c}\NormalTok{(}\StringTok{"c"}\NormalTok{, }\StringTok{"c"}\NormalTok{, }\StringTok{"c"}\NormalTok{, }\StringTok{"c"}\NormalTok{)}
+\NormalTok{)  }\SpecialCharTok{|\textgreater{}}\NormalTok{ kableExtra}\SpecialCharTok{::}\FunctionTok{column\_spec}\NormalTok{(}\DecValTok{1}\NormalTok{, }\AttributeTok{width =} \StringTok{"2.5cm"}\NormalTok{, }\AttributeTok{bold =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  kableExtra}\SpecialCharTok{::}\FunctionTok{column\_spec}\NormalTok{(}\DecValTok{2}\SpecialCharTok{:}\DecValTok{5}\NormalTok{, }\AttributeTok{width =} \StringTok{"2.8cm"}\NormalTok{)}
+\NormalTok{obs500\_bias }\OtherTok{\textless{}{-}}\NormalTok{ bias\_mu[,,}\DecValTok{4}\NormalTok{]}
+\FunctionTok{rownames}\NormalTok{(obs500\_bias) }\OtherTok{\textless{}{-}}\NormalTok{ bias\_rowname}
+\FunctionTok{colnames}\NormalTok{(obs500\_bias) }\OtherTok{\textless{}{-}}\NormalTok{ bias\_colname}
+
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}
+\NormalTok{  obs500\_bias,}
+  \AttributeTok{digits =} \DecValTok{4}\NormalTok{,}
+  \AttributeTok{caption =} \StringTok{"Bias for 500 Observations"}\NormalTok{,}
+  \AttributeTok{align =} \FunctionTok{c}\NormalTok{(}\StringTok{"c"}\NormalTok{, }\StringTok{"c"}\NormalTok{, }\StringTok{"c"}\NormalTok{, }\StringTok{"c"}\NormalTok{)}
+\NormalTok{)  }\SpecialCharTok{|\textgreater{}}\NormalTok{ kableExtra}\SpecialCharTok{::}\FunctionTok{column\_spec}\NormalTok{(}\DecValTok{1}\NormalTok{, }\AttributeTok{width =} \StringTok{"2.5cm"}\NormalTok{, }\AttributeTok{bold =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+\NormalTok{  kableExtra}\SpecialCharTok{::}\FunctionTok{column\_spec}\NormalTok{(}\DecValTok{2}\SpecialCharTok{:}\DecValTok{5}\NormalTok{, }\AttributeTok{width =} \StringTok{"2.8cm"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+
+\bibliography{references.bib}
+
+
+\end{document}
