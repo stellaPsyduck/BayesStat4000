@@ -18,9 +18,10 @@ In this example we will generate random variables following $Y \sim N(4,5)$. The
 ```{r generating_obs}
 set.seed(78)
 
-n_obs <- 1000
+n_obs <- 100
 true_mu <- 3
 true_sig <- 2
+true_tau <- 1/true_sig**2
 
 obs <- rnorm(n_obs, mean=true_mu, sd=true_sig)
 mean_obs <- mean(obs) 
@@ -42,8 +43,17 @@ $$
 ```{r plot_mean_prior}
 mean_data <- rnorm(1000, mean=1, sd=3)
 
-hist(mean_data, main = "N(1,3) Distribution", xlab = "Value", ylab="Frequency")
-abline(v = 3, col = "red", lwd = 2)
+# hist(mean_data, main = "N(1,3) Distribution", xlab = "Value", ylab="Frequency")
+# abline(v = 3, col = "red", lwd = 2)
+
+curve(dnorm(x, mean = 1, sd = 3), from = -9, to = 10, lwd = 2, ylab = "Density", main="Prior Distribution")
+abline(v = 3, lwd = 2, col="green")
+abline(v = 1, lwd = 2, col="red")
+legend("topleft",
+       legend = c("True Mean", "Prior Mean"),
+       col = c("green", "red"),
+       lty = c(1),
+       lwd = c(2))
 ```
 For our standard deviation, we choose the Gamma distribution, which makes sense since the value cannot be negative.
 
@@ -60,19 +70,38 @@ abline(v = (1/4)**2, col = "red", lwd = 2)
 ```{r}
 library(latex2exp)
 old_par <- par(no.readonly = TRUE)
-par(mfrow = c(1, 2), mar = c(8, 4, 3, 1), bg = "white")
 
-hist(gamma_data, "FD",
-     main = TeX(r"($\tau \sim$Gamma(1, 1))"),
-     xlab = "Value", ylab = "Frequency",
-     col = "#BBD7EA", border = "white")
-abline(v = (1/2)**2, col = "#C43C39", lwd = 3)
+layout(
+  matrix(c(1, 2,
+           3, 3), nrow = 2, byrow = TRUE),
+  heights = c(1, 0.15)
+)
 
-hist(mean_data, "FD",
-     main = TeX(r"($\mu \sim$Normal(1, 3))"),
-     xlab = "Value",
-     col = "#BBD7EA", border = "white")
-abline(v = 3, col = "#C43C39", lwd = 3)
+# Prior distribution
+par(mar = c(5, 4, 3, 1), bg = "white")
+
+curve(dnorm(x, mean = 2, sd = 3), from = -9, to = 10, lwd = 2, ylab = "Density", main=TeX(r"($\mu$ Prior Distribution - N(2,3))"))
+abline(v = true_mu, lwd = 2, col="green")
+abline(v = 2, lwd = 2, col="red")
+
+curve(dgamma(x, 1,1), lwd = 2, ylab="Density", from=0, to=3,
+      main=TeX(r"($\tau$ Prior Distribution - Gamma(1,1))"))
+abline(v = 1, col = "red", lwd = 2)
+abline(v = 1/true_sig**2, col = "green", lwd = 2)
+
+par(mar = c(0, 0, 0, 0))
+plot.new()
+
+legend(
+  "center",
+  legend = c("True Mean", "Prior Mean"),
+  col = c("green", "red"),
+  lty = 1,
+  lwd = 2,
+  horiz = TRUE,
+  bty = "n",
+  x.intersp = 0.7
+)
 
 par(old_par)
 ```
@@ -102,143 +131,129 @@ $$
 $$
 # Gibbs Sampling
 
-Below is the code to set up the general Gibbs sampler.
-```{r}
-# Actual Gibb Sampling function - input is the last position in param space
-gibbs_sampler <- function(last_mu, last_tau,
-                          arb_constants, obs) { # will need to define how
-                                           # arb constants need to be saved
-  # set up for mu calculation
-  mu_mean <-  ((sum(obs)*last_tau)+(arb_constants$mu_mu*arb_constants$tau_mu))/
-                        ((n_obs*last_tau)+arb_constants$tau_mu)
-  mu_tau <- (n_obs*last_tau) + arb_constants$tau_mu
-  mu <- rnorm(1, mean=mu_mean, sd = 1/sqrt(mu_tau)) # I think
-  
-  # set up for sigma calculation
-  shape <- arb_constants$a + (n_obs)/2
-  rate <- arb_constants$b + 0.5*(sum((obs - mu)**2))
-  tau <- rgamma(1, shape, rate)
-  
-  # returning the new sample - in an end-user friendly manner
-  return(list(mu=mu, tau=tau)) 
-}
-
-```
-
-After setting up the function we can actually run the simulation:
-
-```{r simulation}
-
-run_gibb <- function (inital_mu, inital_tau, arb_constants,
-                      obs=NULL, runs=5000, seed=666) {
-  
-  set.seed(seed)
-  samples <- matrix(NA, nrow=runs, ncol=2,
-                    dimnames = list(NULL, c("mu", "tau"))) # user friendly?
-  
-  start_mu <- inital_mu
-  start_tau <- inital_tau
-    
-  for (i in 1:runs) {
-    #sampling and saving
-    gibber <- gibbs_sampler(start_mu, start_tau, arb_constants, obs=obs)
-    samples[i,1] <- gibber$mu
-    samples[i,2] <-gibber$tau
-    
-    # Updating the initalization values
-    start_mu <- gibber$mu
-    start_tau <- gibber$tau
-  }
-  
-  return(list(mu=samples[,1], tau=samples[,2]))
-}
-
-# Function to ensure your constants are in a function friendly format
-save_constants <- function(sampler="norm_conj", #sampler
-                           mu_mu=0, tau_mu=0.05, a=3, b=2, #normal conjugate
-                           test=0) {
-  if (sampler == "norm_conj") {
-      return(list(mu_mu=mu_mu, tau_mu=tau_mu, a=a, b=b))
-  } else if (sampler == "test") {
-      print("bleh")
-      return(list=test)
-  }
-}
-
-burn_it <- function(samples, burn_len=500) {
-  return(samples[burn_len:length(samples)])
-}
-
-
-```
-
-## Assessing Convergence
-
-Below is the function to actually run the trace plot:
+Below is the code to set up the general Gibbs sampler. And the related output plots
 
 ```{r}
-library(tidyr)
-library(ggplot2)
-runs <- 50000
 init_mu <- mean(obs)
-init_tau <- 1 / var(obs)
+init_tau <- (1 / var(obs))
 
-# note: this actually didn't converge with 2 or 3 as the mean wtf
-arb_constants <- save_constants("norm_conj", 1, 3, 1, 1) # the defaults are best tbh
-samples <- run_gibb(init_mu, init_tau, arb_constants, obs=obs, runs=runs)
+arb_constants <- save_constants("norm_conj", 2, 3, 1, 1)
 
-trace_conj <- func(samples) {
-  trace_data <- data.frame(
-    iteration = seq_along(samples$mu),
-    mu = samples$mu,
-    tau = samples$tau
-  ) |>
-    dplyr::filter(iteration %% 5 == 0) |>
-    tidyr::pivot_longer(c(mu, tau),
-                        names_to = "parameter",
-                        values_to = "draw")
-  
-    reference <- data.frame(
-      parameter = c("mu", "tau"),
-      true_value = c(true_mu, 1/(true_sig**2))
-    )
-  
-    strip_labels <- c(
-      mu = '"Sampled" ~ mu',
-      tau = '"Sampled" ~ tau'
-    )
-  
-    ggplot(trace_data, aes(x = iteration, y = draw)) +
-      geom_line(linewidth = 0.3, alpha = 0.7) +
-      geom_hline(
-        data = reference,
-        aes(yintercept = true_value),
-        colour = "firebrick",
-        linetype = "dashed"
-      ) +
-      facet_wrap(
-        ~ parameter,
-        ncol = 1,
-        labeller = as_labeller(strip_labels, default = label_parsed),
-        scales = "free_y"
-      ) +
-      labs(x = "Gibbs iteration", y = "Sampled value") +
-      theme_minimal()
-}
+samples <- run_gibb(init_mu, init_tau, arb_constants,
+                    obs=obs, runs=50000)
+
+burnt <- list(mu= burn_it(samples$mu, burn_len=20), tau= burn_it(samples$tau, burn_len=20))
+
+# save the sample stuff
+bias_mu <- mean(burnt$mu) - true_mu
+bias_tau <- mean(burnt$tau) - true_tau
+hdi_mu <-cred_int_hd(burnt$mu, prob = 0.95)
+hdi_tau <-cred_int_hd(burnt$tau,prob = 0.05)
+
+mu_density <- density(burnt$mu, na.rm = TRUE)
+
+
+interval <- data.frame(
+  low = hdi_mu[1],
+  up = hdi_mu[2],
+  label = "HDI"
+)
+
+
+plot_post(burnt$mu, title=TeX(r"($\mu$ Posterior Distribution)"), truth=true_mu, legend=TRUE)
+plot_post(burnt$tau, title=TeX(r"($\tau$ Posterior Distribution)"), truth=true_tau, legend=TRUE)
+
+
+trace(burnt$mu, true_mu, TeX(r"($\mu$ Trace Plot)"))
+trace(burnt$tau, true_tau, TeX(r"($\tau$ Trace Plot)"))
+      
+```
+# Inference
+
+## Credible Intervals
+```{r}
+cred_int_comp(burnt$tau, expression(tau ~ "Credible Intervals"))
+cred_int_comp(burnt$mu, expression(mu ~ "Credible Intervals"))
+```
+
+## Model Comparision
+
+**Add code for the BIC here**
+
+## Number of Convergences
+
+```{r}
+# Setting up the multiple chains - 20 burn-in
+chain1 <- run_gibb(init_mu, init_tau, arb_constants,
+                    obs=obs, runs=700)
+chain2 <- run_gibb(init_mu, init_tau, arb_constants,
+                    obs=obs, runs=700)
 
 ```
-## Putting this all together
+# Animation Code
 
-Below is the usage of all the functions
 ```{r}
-hist(burn_it(samples$mu, burn_len=1000), "FD",
-     main = TeX(r"(Samples of $\mu$)"),
-     xlab = "Value", ylab = "Frequency",
-     col = "#BBD7EA", border = "white")
-```
-```{r}
-hist(burn_it(samples$tau), "FD",
-     main = TeX(r"(Samples of $\tau$)"),
-     xlab = "Value", ylab = "Frequency",
-     col = "#BBD7EA", border = "white")
+# install.packages(c("ggplot2", "gganimate", "gifski"))
+
+library(ggplot2)
+library(gganimate)
+library(gifski)
+
+# Suppose your sampler returned:
+# samples$mu
+# samples$tau
+
+animation_data <- data.frame(
+  iteration = seq_along(samples$mu[seq_along(1:50)]),
+  mu  = samples$mu,
+  tau = samples$tau
+)
+
+animation_data$iteration <- seq_len(nrow(animation_data))
+
+parameter_walk <- ggplot(
+  animation_data,
+  aes(x = mu, y = tau)
+) +
+  geom_path(
+    aes(group = 1),
+    colour = "#4C78A8",
+    linewidth = 0.7,
+    alpha = 0.6
+  ) +
+  geom_point(
+    colour = "#C43C39",
+    size = 3
+  ) +
+  labs(
+    title = "Parameter-Space Exploration",
+    subtitle = "Iteration: {frame_along}",
+    x = expression(mu),
+    y = expression(tau)
+  ) +
+  theme_minimal(base_size = 13) +
+  transition_reveal(iteration) +
+  ease_aes("linear")
+
+# Preview in RStudio
+animate(
+  parameter_walk,
+  nframes = nrow(animation_data),
+  fps = 5,
+  width = 700,
+  height = 550,
+  renderer = gifski_renderer()
+)
+
+# Save the GIF
+anim_save(
+  filename = "parameter_space_walk.gif",
+  animation = last_animation()
+)
+
+animation_data <- animation_data[
+  seq(1, nrow(animation_data), by = 10),
+]
+
+animation_data$iteration <- seq_len(nrow(animation_data))
 ```
