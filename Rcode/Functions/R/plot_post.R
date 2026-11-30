@@ -14,6 +14,7 @@
 #'
 #'
 plot_post <- function(samples, title, truth=NULL, alpha=0.05, legend=FALSE) {
+                      # curve_func=NULL, curve_val=NULL) {
   library(ggplot2)
 
   cred <- cred_int_et(samples, alpha = alpha)
@@ -33,12 +34,21 @@ plot_post <- function(samples, title, truth=NULL, alpha=0.05, legend=FALSE) {
     label = "Sample Mean"
   )
 
+  colour_values <- c("Sample Mean" = "red")
+
   if (!is.null(truth)) {
     reference_lines <- rbind(
       reference_lines,
       data.frame(value = truth, label = "True Value")
     )
+
+    colour_values <-c(colour_values, "True Value" = "purple")
   }
+
+  # if (!is.null(curve_func)) {
+  #   colour_values <-c(colour_values, "Prior" = "orange")
+  # }
+
 
   df <- data.frame(value = samples)
 
@@ -58,7 +68,7 @@ plot_post <- function(samples, title, truth=NULL, alpha=0.05, legend=FALSE) {
     ) +
     scale_fill_manual(values = setNames("pink", cred_name), name = NULL) +
     scale_colour_manual(
-      values = c("Sample Mean" = "red", "True Value" = "purple"),
+      values = colour_values,
       name = NULL
     ) +
     guides(
@@ -68,6 +78,16 @@ plot_post <- function(samples, title, truth=NULL, alpha=0.05, legend=FALSE) {
     labs(title = title, x = "Value", y = "Frequency") +
     theme_minimal() +
     theme(legend.position = if (legend) "right" else "none")
+
+  # if (!is.null(curve_func)) {
+  #   return_me <- return_me +
+  #     stat_function(
+  #       fun = curve_func,
+  #       args = curve_val,
+  #       colour = "orange",
+  #       linewidth = 0.8
+  #     )
+  # }
 
   return(return_me)
 
