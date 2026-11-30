@@ -14,15 +14,15 @@ run_gibb(
 )
 }
 \arguments{
-\item{last_mu}{previous value of parameter mu}
+\item{inital_mu}{previous value of parameter mu}
 
-\item{last_tau}{previous value of parameter tau}
+\item{inital_tau}{previous value of parameter tau}
 
 \item{arbs_constants}{arbitrary constants, formatted by 'save_constants()'
 function}
 }
 \value{
-A list holding the new sample under the names 'mu' and 'tau'
+A list of all mus and taus
 }
 \description{
 Runs the normal conjugate gibb sampler

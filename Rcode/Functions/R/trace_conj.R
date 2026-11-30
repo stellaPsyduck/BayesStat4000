@@ -1,52 +1,35 @@
 #' Trace Conjugate
 #'
-#' Creates trace plot for conjugate priors example
+#' Creates trace plot for given samples
 #'
-#' @param samples
-#' @param true_mu
-#' @param true_sig
+#' @param samples the samples of the posterior
+#' @param true_value the true value of interest
+#' @param title the titile of the values
 #'
 #' @return a ggplot of the traced data
 #' @export
 #'
+trace <- function(samples, true_value, title) {
 
-trace_conj <- function(samples, true_mu, true_sig) {
   trace_data <- data.frame(
-    iteration = seq_along(samples$mu),
-    mu = samples$mu,
-    tau = samples$tau
-  ) |>
-    dplyr::filter(iteration %% 5 == 0) |>
-    tidyr::pivot_longer(c(mu, tau),
-                        names_to = "parameter",
-                        values_to = "draw")
-
-  reference <- data.frame(
-    parameter = c("mu", "tau"),
-    true_value = c(true_mu, 1/(true_sig**2))
+    iteration = seq_along(samples),
+    draw = samples
   )
 
-  strip_labels <- c(
-    mu = '"Sampled" ~ mu',
-    tau = '"Sampled" ~ tau'
-  )
-
-  the_plot <- (ggplot(trace_data, aes(x = iteration, y = draw)) +
-                    geom_line(linewidth = 0.3, alpha = 0.7) +
-                    geom_hline(
-                      data = reference,
-                      aes(yintercept = true_value),
-                      colour = "firebrick",
-                      linetype = "dashed"
-                    ) +
-                    facet_wrap(
-                      ~ parameter,
-                      ncol = 1,
-                      labeller = as_labeller(strip_labels, default = label_parsed),
-                      scales = "free_y"
-                    ) +
-                    labs(x = "Gibbs iteration", y = "Sampled value") +
-                    theme_minimal())
+  the_plot <- ggplot(trace_data, aes(x = iteration, y = draw)) +
+    geom_line(linewidth = 0.3, alpha = 0.7) +
+    geom_hline(
+      yintercept = true_value,
+      colour = "green",
+      linetype = "dashed",
+      linewidth = 1.3
+    ) +
+    labs(
+      x = "Gibbs iteration",
+      y = "Sampled value",
+      title=title
+    ) +
+    theme_minimal()
 
   return(the_plot)
 }

@@ -8,7 +8,6 @@
 #' @return A vector with no more burn-in period
 #' @export
 #'
-#' @examples
 
 burn_it <- function(samples, burn_len=500) {
   return(samples[burn_len:length(samples)])
