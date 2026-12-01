@@ -178,7 +178,9 @@ cred_int_comp(burnt$mu, expression(mu ~ "Credible Intervals"))
 
 ## Model Comparision
 
-**Add code for the BIC here**
+```{r bic}
+
+```
 
 ## Number of Convergences
 
