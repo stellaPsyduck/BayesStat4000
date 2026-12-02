@@ -142,7 +142,7 @@ arb_constants <- save_constants("norm_conj", 2, 3, 1, 1)
 samples <- run_gibb(init_mu, init_tau, arb_constants,
                     obs=obs, runs=50000)
 
-burnt <- list(mu= burn_it(samples$mu, burn_len=20), tau= burn_it(samples$tau, burn_len=20))
+burnt <- list(mu= burn_it(samples$mu, burn_len=500), tau= burn_it(samples$tau, burn_len=500))
 
 # save the sample stuff
 bias_mu <- mean(burnt$mu) - true_mu
@@ -183,11 +183,37 @@ cred_int_comp(burnt$mu, expression(mu ~ "Credible Intervals"))
 ## Number of Convergences
 
 ```{r}
-# Setting up the multiple chains - 20 burn-in
-chain1 <- run_gibb(init_mu, init_tau, arb_constants,
-                    obs=obs, runs=700)
-chain2 <- run_gibb(init_mu, init_tau, arb_constants,
-                    obs=obs, runs=700)
+iterations <- c(520, 600, 5500, 10500, 50000) # iterations - 500 for burn-in
+
+R_hats_mu <- numeric(length(iterations))
+R_hats_tau <-  numeric(length(iterations))
+
+for (iters in seq_along(iterations)) {
+  
+  # setting up individual chains
+  chains_mu <- vector("list", 4)
+  chains_tau <- vector("list", 4)
+  
+  for (i in seq(4)) {
+    chain <- run_gibb(init_mu, init_tau, arb_constants,
+                        obs=obs, runs=iterations[[iters]], seed=as.numeric(Sys.time()))
+    chain_mu <- mcmc(burn_it(chain$mu))
+    chain_tau <- mcmc(burn_it(chain$tau))
+    
+    chains_mu[[i]] <- mcmc(chain_mu)
+    chains_tau[[i]] <- mcmc(chain_tau)
+  }
+  
+
+  # Putting together
+  chains_mu_list <- do.call(mcmc.list, chains_mu)
+  chains_tau_list <-  do.call(mcmc.list, chains_tau)
+  
+  # Getting R Values
+  R_hats_mu[iters] <- gelman_rubin(chains_mu_list)
+  R_hats_tau[iters] <- gelman_rubin(chains_tau_list)
+  
+}
 
 ```
 # Animation Code
