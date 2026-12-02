@@ -42,7 +42,7 @@ plot_post <- function(samples, title, truth=NULL, alpha=0.05, legend=FALSE) {
       data.frame(value = truth, label = "True Value")
     )
 
-    colour_values <-c(colour_values, "True Value" = "purple")
+    colour_values <-c(colour_values, "True Value" = "green")
   }
 
   # if (!is.null(curve_func)) {
